@@ -3,8 +3,6 @@
 //
 
 #include <Arduino.h>
-#include <Arduino_LED_Matrix.h>
-#include <ArduinoGraphics.h>
 
 const int DHT_PIN = 7;                // 'Data' eller 'sig' på DHT. DHT's DATA-pin er forbundet til D7
 const uint32_t LAES_INTERVAL_MS = 2000;   // DHT har et max på omkring 1 læsning pr sekund, det står i databladet
