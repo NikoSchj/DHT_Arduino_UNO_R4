@@ -56,7 +56,7 @@ static int maalPulsTid(bool level, uint32_t timeoutMcs) {
             return -1;
         }
     }
-    // Pinnen har skiftet og returner hvor lang tid det tog, tallet laves om til et int så den kan returnere -1
+    // level har skiftet og returner hvor lang tid det tog, tallet laves om til et int så den kan returnere -1
     return (int)(micros() - start);
 }
 
@@ -67,7 +67,7 @@ static DHTstatus laesDHT(DHTdata &out) {
     pinMode(DHT_PIN, OUTPUT);         // Sender start signal til DHT
     digitalWrite(DHT_PIN,LOW);
     delay(20); // Databladet til DHT kræver at pinen bliver holdt low i mindst 18 micros og maks 30 micros
-    pinMode(DHT_PIN, INPUT_PULLUP);   // Sætter til indgang så Arduino kan lytte, og pull-up trækker linjen HIGH så sensoren kan svare
+    pinMode(DHT_PIN, INPUT_PULLUP);   // Arduino lytter
     
     
     // Refere til maalPulsTid 
@@ -94,8 +94,7 @@ static DHTstatus laesDHT(DHTdata &out) {
             return DHTstatus::BitTimeout; // Timedout
         }
 
-        // Tjekker, om den målte tid for den høje puls (highTid) er længere end en fastsat grænseværdi i mikrosekunder (40)
-        // uint8_t er samme størelse som 1 byte eller 8 bit, hvilket er det jeg for svaret i fra måleren
+        // Tjekker, om den målte tid for den høje puls (highTid) er længere end en fastsat grænseværdi i mikrosekunder
         uint8_t bit;
         if (highTid > 40) {
             bit = true;
@@ -121,18 +120,18 @@ static DHTstatus laesDHT(DHTdata &out) {
      * DHT'ens data format er følgende 8bit integral RH data + 8bit decimal RH data + 8bit integral T data
      * + 8bit decimal T data + 8bit check sum */
     if (sum != data[4]) {
-        return DHTstatus::ChecksumError; // Tjekker om checksum dataen er der, hvis ikke så er der fejl i dataene
+        return DHTstatus::ChecksumError;
     }
     
-    // Find fugtigheden og lig det ind i structen
+    // Fugtigheden
     uint8_t fugt = data[0];    // heltalsdel
     uint8_t fugtDec = data[1]; // decimaldel
 
     out.Fugtighed = fugt + fugtDec / 10.0f;
 
-    // Find temperatur og lig det ind i structen
+    // Temperatur
     uint8_t temp = data[2];          // heltalsdel
-    uint8_t tempDec = data[3] &0x7F; // decimaldel, uden fortegnsbitten, så den kan vise minus grader
+    uint8_t tempDec = data[3] & 0x7F; // decimaldel, uden fortegnsbitten, så den kan vise minus grader
 
     out.Temperatur = temp + tempDec / 10.0f; // ligger temperaturen samme og laver den til en float
 
@@ -147,7 +146,7 @@ static DHTstatus laesDHT(DHTdata &out) {
 // For at tjekke resultatet fra sensoren
 void printBinary_tjek(uint8_t value) {
     for (int8_t bit = 7; bit >= 0; bit--) {
-        Serial.print((value >> bit) &0x01); // Print værdien (0/1) af bit nr. 'bit' i value
+        Serial.print((value >> bit) & 0x01); // Print værdien (0/1) af bit nr. 'bit' i value
     }
 }
 
