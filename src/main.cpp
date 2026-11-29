@@ -21,18 +21,17 @@ void knapValg() {
     }
 }
 
-// Værdierne inde i enum bliver numeret som {0, 1, 2, 3}
 enum class DHTstatus {
-    OK,              // Sensoren køre fint
-    NoResponse,      // sensoren svarede aldrig start signalet
-    BitTimeout,      // sensoren stoppede i mens den sendte bits
-    ChecksumError    // alle bits modtaget men dataen er korrupt
+    OK,
+    NoResponse,
+    BitTimeout,
+    ChecksumError
 };
 
 // Switch case statement til status af DHT sensoren
 static const char *status (DHTstatus s) {
     switch (s) {
-        case DHTstatus::OK : return "OK";                                         // værdien OK, som hører til DHTstatus
+        case DHTstatus::OK : return "OK";
         case DHTstatus::NoResponse : return "Ingen respons (tjek pins)";
         case DHTstatus::BitTimeout : return "Timeout imens der blev laest bits";  // Den tog længere tid om at udføre arbejdet end forventet
         case DHTstatus::ChecksumError : return "Der er korrupte data";
@@ -47,15 +46,14 @@ struct DHTdata {
     float Temperatur;       // Grader i celcius
 };
 
-// Fungere som et stopur, starter tid, og returnere hvor lang tid level blev på enten high eller low (timeoutMcs er en parameter for denne funktion: max ventetid i micros)
+// Fungere som et stopur, starter tid, og returnere hvor lang tid level blev på enten high eller low 
 static int maalPulsTid(bool level, uint32_t timeoutMcs) {
 
-    // Starter stopuret
+    // Start stopur
     const uint32_t start = micros();
 
-    // Vent så længe pinnen stadig er på det målte niveau
     while (digitalRead(DHT_PIN) == level) {
-        // Hvis der er gået længere tid end timeoutMcs giver den op, timeoutMcs bliver defineret 
+        // Hvis der er gået længere tid end timeoutMcs giver den op, timeoutMcs bliver defineret i funktionen der bruger stopuret
         if ((micros() - start) > timeoutMcs) {
             return -1;
         }
@@ -74,15 +72,15 @@ static DHTstatus laesDHT(DHTdata &out) {
     pinMode(DHT_PIN, INPUT_PULLUP);   // Sætter til indgang så Arduino kan lytte, og pull-up trækker linjen HIGH så sensoren kan svare
     
     
-    // Sensorens svar: ca. 20-40 micros HIGH -> 80 micros LOW -> 80 micros HIGH
-    // Hvis en af faserne varer over 100 micros, svarer sensoren ikke
-    if (maalPulsTid(HIGH, 100) < 0) { // vent på at sensoren trækker linjen LOW
+    // Refere til maalPulsTid 
+    // Går fra 
+    if (maalPulsTid(HIGH, 100) < 0) { 
         return DHTstatus::NoResponse; 
     }
-    if (maalPulsTid(LOW,  100) < 0) { // sensorens 80 mikro sekunder LOW-svar
+    if (maalPulsTid(LOW,  100) < 0) { 
         return DHTstatus::NoResponse;
     }
-    if (maalPulsTid(HIGH, 100) < 0) { // sensorens 80 mikro sekunder HIGH-svar
+    if (maalPulsTid(HIGH, 100) < 0) { 
         return DHTstatus::NoResponse;
     }
 
@@ -113,14 +111,14 @@ static DHTstatus laesDHT(DHTdata &out) {
         data[i / 8] |= bit;
     }
 
-    // I datasheetet står der hvordan den giver data temp, humidity og cheksum data
+    // I datablacet står der hvordan den giver data temp, humidity og cheksum data
     const uint8_t sum = (uint8_t)(data[0] + data[1] + data[2] + data[3]);
 
     for (uint8_t i = 0; i < 5; i++) {
         out.bytes[i] = data[i];
     }
 
-    /* Datasheetet for DHT11/22 beskriver at dataene bliver givet som en heltals og en decimal del
+    /* Databladet for DHT11/22 beskriver at dataene bliver givet som en heltals og en decimal del
      * for både fugtighed og temperatur.
      * DHT'ens data format er følgende 8bit integral RH data + 8bit decimal RH data + 8bit integral T data
      * + 8bit decimal T data + 8bit check sum */
@@ -198,14 +196,12 @@ void loop() {
 
     if (visTemp) {
         Serial.println("Viser temperatur målinger");
-        // find temperaturen
         Serial.print("Temperatur: ");
         Serial.print(reading.Temperatur);
         Serial.print(" C\r\n");
     } else {
         Serial.println("Viser fugtigheds målinger");
         // En DHT måler luftfugtighed ved at registrere ændringer i den elektriske modstand i et fugtabsorberende materiale
-        // find luftfugtigheden
         Serial.print("Fugtighed: ");
         Serial.print(reading.Fugtighed);
         Serial.print(" %RH\r\n"); // RH står for relative humidity, og måler procent af vanddamp i luften
