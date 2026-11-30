@@ -159,7 +159,7 @@ void setup() {
     attachInterrupt(digitalPinToInterrupt(KNAP_PIN), knapValg, FALLING);
     // DHT sensor start up
     pinMode(DHT_PIN, INPUT_PULLUP);
-    delay(1000);   // sensor har brug for 1 sek efter start up før den kan læse
+    delay(1000); // sensor har brug for 1 sek efter start up før den kan læse
     Serial.println("DHT sensor startede!");
     Serial.println("Starter med at vise temperatur, brug knappen til at skifte mellem temperatur og fugtighed");
 }
