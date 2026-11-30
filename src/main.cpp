@@ -13,6 +13,8 @@ volatile uint32_t sidstTrykket = 0;       // Bruges til debounce
 // Funktion til at vælge mellem at vise temp eller fugtighed
 void knapValg() {
     uint32_t nu = millis();
+
+    // Debounce
     if (nu - sidstTrykket > 200) {
         visTemp = !visTemp;
         sidstTrykket = nu;
@@ -94,7 +96,7 @@ static DHTstatus laesDHT(DHTdata &out) {
             return DHTstatus::BitTimeout; // Timedout
         }
 
-        // Tjekker, om den målte tid for den høje puls (highTid) er længere end en fastsat grænseværdi i mikrosekunder
+        // Tjekker, om den målte tid for den høje puls (highTid) er længere end en 40 mikrosekunder
         uint8_t bit;
         if (highTid > 40) {
             bit = true;
@@ -108,7 +110,7 @@ static DHTstatus laesDHT(DHTdata &out) {
         data[i / 8] |= bit;
     }
 
-    // I datablacet står der hvordan den giver data temp, humidity og cheksum data
+    // I datablacet står der hvordan cheksum data
     const uint8_t sum = (uint8_t)(data[0] + data[1] + data[2] + data[3]);
 
     for (uint8_t i = 0; i < 5; i++) {
@@ -130,8 +132,8 @@ static DHTstatus laesDHT(DHTdata &out) {
     out.Fugtighed = fugt + fugtDec / 10.0f;
 
     // Temperatur
-    uint8_t temp = data[2];          // heltalsdel
-    uint8_t tempDec = data[3] & 0x7F; // decimaldel, uden fortegnsbitten, så den kan vise minus grader
+    uint8_t temp = data[2];           // heltalsdel
+    uint8_t tempDec = data[3] & 0x7F; // decimaldel, fjerner fortegnsbitten
 
     out.Temperatur = temp + tempDec / 10.0f; // ligger temperaturen samme og laver den til en float
 
@@ -146,7 +148,7 @@ static DHTstatus laesDHT(DHTdata &out) {
 // For at tjekke resultatet fra sensoren
 void printBinary_tjek(uint8_t value) {
     for (int8_t bit = 7; bit >= 0; bit--) {
-        Serial.print((value >> bit) & 0x01); // Print værdien (0/1) af bit nr. 'bit' i value
+        Serial.print((value >> bit) & 0x01); // Print værdien 0 eller 1 af bit nr. 'bit' i value
     }
 }
 
@@ -165,7 +167,7 @@ void setup() {
 }
 
 void loop() {
-    // Timer for DHT sensor, sensoren kan ikke læses mere end 1 gang pr sekund
+    // Timer for DHT sensor, sensoren kan ikke læses mere end 1 gang pr 2. sekund
     // Timeren sørger også for at interrupt virker 
     static uint32_t sidste_laesning_ms = 0;
     uint32_t nu = millis();
@@ -201,7 +203,7 @@ void loop() {
         // En DHT måler luftfugtighed ved at registrere ændringer i den elektriske modstand i et fugtabsorberende materiale
         Serial.print("Fugtighed: ");
         Serial.print(reading.Fugtighed);
-        Serial.print(" %RH\r\n"); // RH står for relative humidity, og måler procent af vanddamp i luften
+        Serial.print(" %RH\r\n"); // RH står for relative humidity, og måler hvor meget vanddamp luften indeholder
     }
 
 }
